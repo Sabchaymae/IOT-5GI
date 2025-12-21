@@ -1,0 +1,76 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>DHT11 — Dashboard</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #d0e7ff; /* bleu clair */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 { margin-bottom: 5px; }
+    #time { font-size: 1.1rem; margin-bottom: 30px; color: #045a8d; }
+
+    .cards { display: flex; gap: 30px; }
+    .card {
+      background: #ffffffaa;
+      padding: 30px;
+      border-radius: 15px;
+      width: 200px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card i { font-size: 2.5rem; margin-bottom: 15px; color: #0474bc; }
+    .value { font-size: 2rem; font-weight: bold; }
+    .unit { font-size: 1rem; color: #045a8d; }
+
+    #refresh {
+      margin-top: 40px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #0474bc;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #refresh:hover { background-color: #035a92; }
+
+    #status { margin-top: 10px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>DHT11 — Dashboard</h1>
+  <div id="time">--</div>
+
+  <div class="cards">
+    <div class="card">
+      <i class="fas fa-thermometer-half"></i>
+      <div class="value" id="temp">--</div>
+      <div class="unit">°C</div>
+    </div>
+    <div class="card">
+      <i class="fas fa-tint"></i>
+      <div class="value" id="hum">--</div>
+      <div class="unit">%</div>
+    </div>
+  </div>
+
+  <button id="refresh">Rafraîchir</button>
+  <p id="status">Prêt.</p>
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

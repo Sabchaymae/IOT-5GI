@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>DHT11 — Graphique Temp/Hum</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #d0e7ff;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 { margin-bottom: 10px; }
+
+    .filter {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="datetime-local"] {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 6px 15px;
+      border-radius: 6px;
+      border: none;
+      background-color: #0474bc;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover { background-color: #035a92; }
+
+    canvas {
+      background-color: #ffffffaa;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    #status {
+      margin-top: 10px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h1>Température & Humidité — Historique</h1>
+
+  <div class="filter">
+    <label>De : <input type="datetime-local" id="start"></label>
+    <label>À : <input type="datetime-local" id="end"></label>
+    <button id="filterBtn">Filtrer</button>
+  </div>
+
+  <canvas id="dhtChart" width="900" height="400"></canvas>
+  <p id="status">Chargement...</p>
+
+  <script src="{% static 'js/chart.js' %}"></script>
+</body>
+</html>
