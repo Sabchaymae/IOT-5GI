@@ -1,6 +1,6 @@
 from django.contrib import admin
+from .models import Dht11, Operateur, Alerte
 
-from DHT import models
-
-# Register your models here.
-admin.site.register(models.Dht11)
+admin.site.register(Dht11)
+admin.site.register(Alerte)
+admin.site.register(Operateur) # <--- Ajoutez vos 3 opérateurs ici !

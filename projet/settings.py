@@ -25,7 +25,8 @@ SECRET_KEY = 'django-insecure-7o!r10qb0hmfyu$h@j684^bzw4m!dl4+va8cbk0_)+4$6**y84
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ["*"]
+
 
 
 # Application definition
@@ -45,7 +46,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    # 'django.middleware.csrf.CsrfViewMiddleware',  # Comment this for testing
+    'django.middleware.csrf.CsrfViewMiddleware',  # Comment this for testing
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -56,9 +57,12 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "ahfir49481+apiPy@gmail.com" # ⚠️ ton adresse GmailEMAIL_HOST_PASSWORD = "bpsj egsx fyyy pxbo" # pas ton vrai mot de passe !TELEGRAM_BOT_TOKEN = "8224806202:AAEC3vZcc2mHC-EHEYtbDR9tpQGfzNE6ugI" # ← token BotFatherTELEGRAM_CHAT_ID = "1242839034" # ← id utilisateur/groupe
-EMAIL_HOST_PASSWORD = "tehc vryz pjlp nmrj"
+EMAIL_HOST_USER = "sabrina01chaymae@gmail.com" # ⚠️ ton adresse GmailEMAIL_HOST_PASSWORD = "bpsj egsx fyyy pxbo" # pas ton vrai mot de passe !TELEGRAM_BOT_TOKEN = "8224806202:AAEC3vZcc2mHC-EHEYtbDR9tpQGfzNE6ugI" # ← token BotFatherTELEGRAM_CHAT_ID = "1242839034" # ← id utilisateur/groupe
+EMAIL_HOST_PASSWORD = "iwnh geox jmiz xluc"
 
+# --- Configuration Telegram ---
+TELEGRAM_BOT_TOKEN = "8594230093:AAEY7Gyp5kpPFTb9_9FopjSrJMXSJoACQ9M"
+TELEGRAM_CHAT_ID = "7006927561"
 
 ROOT_URLCONF = 'projet.urls'
 
@@ -121,7 +125,14 @@ USE_I18N = True
 
 USE_TZ = True
 
+# settings.py
 
+LOGIN_REDIRECT_URL = '/dashboard/'
+
+# settings.py
+# settings.py
+LOGOUT_ON_GET = True
+LOGOUT_REDIRECT_URL = '/login/'
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 

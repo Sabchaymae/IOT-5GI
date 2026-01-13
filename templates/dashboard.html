@@ -2,75 +2,202 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <title>DHT11 — Dashboard</title>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #d0e7ff; /* bleu clair */
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-      color: #333;
-    }
+    <meta charset="utf-8">
+    <title>Supervision DHT11 | Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* --- STYLES GÉNÉRAUX --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f4f7fa; padding:20px; text-align: center; margin: 0; color: #333; }
+        h1 { color: #2c3e50; font-weight: 600; margin-bottom: 30px; }
 
-    h1 { margin-bottom: 5px; }
-    #time { font-size: 1.1rem; margin-bottom: 30px; color: #045a8d; }
+        /* --- CARDS --- */
+        .cards { display:flex; justify-content:center; gap:20px; margin-bottom: 30px; flex-wrap: wrap; }
+        .card { width:250px; background:white; border-radius:12px; padding:20px; box-shadow:0 4px 15px rgba(0,0,0,0.08); border-top: 5px solid #4da3ff; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .card-value { font-size:32px; font-weight:bold; margin: 15px 0; color: #2c3e50; }
+        .btn-graph { display: inline-block; padding: 8px 16px; background: #f8f9fa; color: #4da3ff; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: bold; border: 1px solid #eef2f7; transition: 0.3s; }
+        .btn-graph:hover { background: #4da3ff; color: white; }
 
-    .cards { display: flex; gap: 30px; }
-    .card {
-      background: #ffffffaa;
-      padding: 30px;
-      border-radius: 15px;
-      width: 200px;
-      text-align: center;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-      transition: transform 0.2s;
-    }
-    .card:hover { transform: translateY(-5px); }
-    .card i { font-size: 2.5rem; margin-bottom: 15px; color: #0474bc; }
-    .value { font-size: 2rem; font-weight: bold; }
-    .unit { font-size: 1rem; color: #045a8d; }
+        /* --- INCIDENT BOX (RÉTABLIE) --- */
+        .incident-box { max-width: 800px; margin: 0 auto 100px auto; background:white; border-radius:12px; padding:25px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+        .badge { padding:10px 25px; border-radius:30px; color:white; font-weight:bold; font-size: 14px; letter-spacing: 1px; }
+        .ok { background:#2ecc71; box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3); }
+        .alert { background:#e74c3c; box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3); }
+        
+        .op-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 25px; }
+        .op-card { background:#f9fbff; border:1px solid #dbe9ff; border-radius:10px; padding:15px; text-align: left; }
+        .op-card b { display: block; margin-bottom: 8px; color: #4da3ff; font-size: 13px; }
+        textarea { width:100%; height:60px; border-radius: 6px; border: 1px solid #e0e6ed; padding: 8px; background: #fff; resize: none; font-size: 13px; }
+        .hidden { display:none; }
 
-    #refresh {
-      margin-top: 40px;
-      padding: 10px 20px;
-      font-size: 1rem;
-      border: none;
-      border-radius: 8px;
-      background-color: #0474bc;
-      color: #fff;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    #refresh:hover { background-color: #035a92; }
-
-    #status { margin-top: 10px; font-style: italic; }
-  </style>
+        /* --- MENU CIRCULAIRE FAB --- */
+        .fab-wrapper { position: fixed; bottom: 30px; left: 30px; z-index: 999; }
+        .fab-main { width: 60px; height: 60px; background: #2c3e50; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); cursor: pointer; transition: 0.4s; position: relative; z-index: 10; }
+        .fab-wrapper.active .fab-main { transform: rotate(135deg); background: #e74c3c; }
+        
+        .fab-list { position: absolute; bottom: 75px; left: 0; list-style: none; padding: 0; margin: 0; opacity: 0; visibility: hidden; transition: 0.3s; transform: translateY(20px); }
+        .fab-wrapper.active .fab-list { opacity: 1; visibility: visible; transform: translateY(0); }
+        .fab-item { margin-bottom: 12px; display: flex; align-items: center; gap: 15px; }
+        .fab-button { width: 48px; height: 48px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2c3e50; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-decoration: none; border: none; cursor: pointer; transition: 0.3s; }
+        .fab-button:hover { background: #4da3ff; color: white; transform: scale(1.1); }
+        .fab-label { background: #2c3e50; color: white; padding: 5px 12px; border-radius: 6px; font-size: 12px; white-space: nowrap; }
+    </style>
 </head>
 <body>
-  <h1>DHT11 — Dashboard</h1>
-  <div id="time">--</div>
 
-  <div class="cards">
-    <div class="card">
-      <i class="fas fa-thermometer-half"></i>
-      <div class="value" id="temp">--</div>
-      <div class="unit">°C</div>
+    <div id="capture-area"> <h1>Tableau de Bord Supervision</h1>
+
+        <div class="cards">
+            <div class="card">
+                <div><i class="fas fa-thermometer-half"></i> Température</div>
+                <div class="card-value" id="temp">-- °C</div>
+                <div id="temp-time" style="font-size:11px; color:gray; margin-bottom:10px;">--</div>
+                <a href="/graph_temp/" class="btn-graph"><i class="fas fa-chart-line"></i> Historique</a>
+            </div>
+
+            <div class="card" style="border-top-color: #2ecc71;">
+                <div><i class="fas fa-tint"></i> Humidité</div>
+                <div class="card-value" id="hum">-- %</div>
+                <div style="font-size:11px; color:transparent;">placeholder</div>
+                <a href="/graph_hum/" class="btn-graph"><i class="fas fa-chart-area"></i> Historique</a>
+            </div>
+        </div>
+
+        <div class="incident-box">
+            <div style="margin-bottom: 25px;">
+                <span id="incident-badge" class="badge ok">SITUATION NORMALE</span>
+            </div>
+
+            <div id="incident-details" class="hidden">
+                <p style="font-size: 14px; color: #666;">
+                    🕒 Durée : <span id="incident-duration" style="font-weight:bold; color: #e74c3c;">0</span> min | 
+                    📞 <span id="escalade-level" style="font-weight:bold;">Niveau 1</span>
+                </p>
+
+                <div class="op-grid">
+                    <div id="op1_box" class="op-card">
+                        <b><i class="fas fa-user-cog"></i> Technicien (N1)</b>
+                        <textarea id="op1_comment" readonly placeholder="Aucun commentaire..."></textarea>
+                    </div>
+                    <div id="op2_box" class="op-card hidden">
+                        <b><i class="fas fa-user-shield"></i> Responsable (N2)</b>
+                        <textarea id="op2_comment" readonly></textarea>
+                    </div>
+                    <div id="op3_box" class="op-card hidden">
+                        <b><i class="fas fa-user-tie"></i> Direction (N3)</b>
+                        <textarea id="op3_comment" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <i class="fas fa-tint"></i>
-      <div class="value" id="hum">--</div>
-      <div class="unit">%</div>
+
+    <div class="fab-wrapper" id="fabMenu">
+        <div class="fab-list">
+            {% if request.user.is_superuser or request.user.username == 'admin' %}
+<div class="fab-item">
+    <button onclick="ouvrirReglages()" class="fab-button" style="background: #f39c12; color: white;">
+        <i class="fas fa-thermometer-three-quarters"></i>
+    </button>
+    <span class="fab-label">Régler Seuils</span>
+</div>
+{% endif %}
+            <div class="fab-item">
+                <a href="/incidents/" class="fab-button"><i class="fas fa-list-ul"></i></a>
+                <span class="fab-label">Liste des Incidents</span>
+            </div>
+            <div class="fab-item">
+                <button onclick="exportToImage()" class="fab-button"><i class="fas fa-camera"></i></button>
+                <span class="fab-label">Capture Image (PNG)</span>
+            </div>
+            <div class="fab-item">
+    <a href="{% url 'export_excel' %}" class="fab-button">
+        <i class="fas fa-file-excel"></i>
+    </a>
+    <span class="fab-label">Exporter Excel</span>
+</div>
+            <div class="fab-item">
+                <form action="{% url 'logout' %}" method="post" id="logout-form-fab" style="display:none;">
+                    {% csrf_token %}
+                </form>
+                <button onclick="document.getElementById('logout-form-fab').submit();" class="fab-button" style="color:#e74c3c;">
+                    <i class="fas fa-power-off"></i>
+                </button>
+                <span class="fab-label">Déconnexion</span>
+            </div>
+      
+        </div>
+
+        <div class="fab-main" onclick="toggleFab()">
+            <i class="fas fa-plus"></i>
+        </div>
+    
+
     </div>
-  </div>
 
-  <button id="refresh">Rafraîchir</button>
-  <p id="status">Prêt.</p>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        function toggleFab() {
+            document.getElementById("fabMenu").classList.toggle("active");
+        }
 
-  <script src="{% static 'js/app.js' %}"></script>
+        // FONCTION EXPORT IMAGE (Utilise html2canvas)
+       // Dans votre balise <script> en bas de dashboard.html
+function exportToImage() {
+    // On cible toute la zone qui contient les graphiques et le tableau
+    const area = document.getElementById('capture-area');
+    
+    html2canvas(area, {
+        backgroundColor: "#f4f7fa",
+        scale: 2, // Pour une meilleure qualité d'image
+    }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'dashboard-capture.png';
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
+}
+
+        // FONCTION EXPORT EXCEL (Simulation de redirection)
+        function exportToExcel() {
+            // Ici, redirigez vers l'URL Django qui génère l'excel
+            // Exemple: window.location.href = "/export_excel_incidents/";
+            alert("Redirection vers le service de génération Excel...");
+        }
+
+        // Fermer le menu si on clique ailleurs
+        window.onclick = function(event) {
+            if (!event.target.closest('#fabMenu')) {
+                document.getElementById("fabMenu").classList.remove("active");
+            }
+        }
+
+        function ouvrirReglages() {
+    const dbas = prompt("Danger si Temp < :", "8");
+    const nbas = prompt("Critique si Temp < :", "10");
+    const nhaut = prompt("Critique si Temp > :", "25");
+    const dhaut = prompt("Danger si Temp > :", "27");
+
+    if (dbas && nbas && nhaut && dhaut) {
+        fetch('/modifier-seuils/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                dbas: dbas, nbas: nbas, nhaut: nhaut, dhaut: dhaut
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+            location.reload(); // Recharge pour appliquer les changements
+        });
+    }
+}
+    </script>
+    
 </body>
 </html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Historique des Incidents</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-main: #f8fafc;
+            --text-main: #1e293b;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --border: #e2e8f0;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            padding: 2rem; 
+            background: var(--bg-main); 
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+        }
+
+        /* --- FILTRES --- */
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #1d4ed8; }
+
+        /* --- TABLEAU --- */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left;
+        }
+
+        th { 
+            background: #f1f5f9; 
+            color: #64748b; 
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 12px 20px;
+            letter-spacing: 0.025em;
+        }
+
+        td { 
+            padding: 14px 20px; 
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        /* --- BADGES --- */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-danger { background: #fee2e2; color: var(--danger); }
+        .badge-warning { background: #fef3c7; color: var(--warning); }
+        .badge-success { background: #d1fae5; color: var(--success); }
+
+        .comment { color: #64748b; font-style: italic; font-size: 0.85rem; }
+        a { color: #4da3ff; font-size: 18px; }
+        h1 { text-align: center; }
+    </style>
+</head>
+<body>
+<a href="/">← Retour au dashboard</a>
+    <div class="container">
+        <h1>Historique des incidents</h1>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="startDate">Date de début</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="filter-group">
+                <label for="endDate">Date de fin</label>
+                <input type="date" id="endDate">
+            </div>
+            <button onclick="loadIncidents()">Appliquer les filtres</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Heure</th>
+                        <th>Temp.</th>
+                        <th>Humidité</th>
+                        <th>Sévérité</th>
+                        <th>Commentaire N1</th>
+                        <th>Commentaire N2</th>
+                        <th>Commentaire N3</th>
+                    </tr>
+                </thead>
+                <tbody id="incidentsTable">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadIncidents() {
+            const start = document.getElementById("startDate").value;
+            const end = document.getElementById("endDate").value;
+            
+            let url = "/api_incidents/";
+            if (start && end) url += `?start=${start}&end=${end}`;
+
+            // Simulé pour la démo, remplacez par votre vrai fetch
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+                renderTable(json.data);
+            } catch (e) {
+                console.error("Erreur de chargement", e);
+            }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById("incidentsTable");
+            tbody.innerHTML = "";
+
+            data.forEach(inc => {
+                const tr = document.createElement("tr");
+
+                let badgeClass = "badge-success";
+                if (inc.severite === "DANGER") badgeClass = "badge-danger";
+                else if (inc.severite === "CRITIQUE") badgeClass = "badge-warning";
+
+                tr.innerHTML = `
+                    <td style="font-weight: 500;">${new Date(inc.timestamp).toLocaleString("fr-FR", {dateStyle: 'short', timeStyle: 'short'})}</td>
+                    <td>${inc.temperature ?? "--"}°C</td>
+                    <td>${inc.humidity ?? "--"}%</td>
+                    <td><span class="badge ${badgeClass}">${inc.severite}</span></td>
+                    <td class="comment">${inc.comments.n1 || "-"}</td>
+                    <td class="comment">${inc.comments.n2 || "-"}</td>
+                    <td class="comment">${inc.comments.n3 || "-"}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Init
+        loadIncidents();
+    </script>
+</body>
+</html>
